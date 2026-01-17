@@ -1,11 +1,21 @@
 from __future__ import annotations
 
+import argparse
 import json
 import time
 from dataclasses import dataclass
 from pathlib import Path
-from tkinter import BooleanVar, IntVar, PhotoImage, Spinbox, StringVar, Tk, Toplevel
-from tkinter import ttk
+from typing import Any
+
+try:
+    from tkinter import BooleanVar, IntVar, PhotoImage, Spinbox, StringVar, Tk, Toplevel
+    from tkinter import ttk
+
+    _TK_AVAILABLE = True
+except Exception:
+    BooleanVar = IntVar = PhotoImage = Spinbox = StringVar = Tk = Toplevel = object  # type: ignore
+    ttk = Any  # type: ignore
+    _TK_AVAILABLE = False
 
 
 # ---------------------------- CONSTANTS ------------------------------- #
@@ -392,8 +402,23 @@ class PomodoroApp:
 
 
 def main() -> None:
-    app = PomodoroApp()
-    app.run()
+    parser = argparse.ArgumentParser(add_help=True)
+    parser.add_argument("--desktop", action="store_true")
+    parser.add_argument("--host", default="127.0.0.1")
+    parser.add_argument("--port", default=5000, type=int)
+    parser.add_argument("--debug", action="store_true")
+    args = parser.parse_args()
+
+    if args.desktop:
+        if not _TK_AVAILABLE:
+            raise SystemExit("Tkinter is not available in this Python environment. Run without --desktop to use the web app.")
+        app = PomodoroApp()
+        app.run()
+        return
+
+    from web_app import create_app
+
+    create_app().run(host=args.host, port=args.port, debug=args.debug)
 
 
 if __name__ == "__main__":

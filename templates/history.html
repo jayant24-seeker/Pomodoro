@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pomodoro · History</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}" />
+  </head>
+  <body>
+    <main class="page">
+      <section class="card" aria-label="Pomodoro history">
+        <header class="header">
+          <div>
+            <h1 class="title">History</h1>
+            <div class="subtle">
+              Today: {{ stats.today.focus_minutes }} min · {{ stats.today.focus_sessions }} sessions
+              <span class="dot">·</span>
+              Week: {{ stats.week.focus_minutes }} min
+            </div>
+          </div>
+          <div class="headerActions">
+            <a class="btn" href="/">Timer</a>
+            <a class="btn" href="/api/export">Export</a>
+          </div>
+        </header>
+
+        <section class="body">
+          <div class="tableWrap" role="region" aria-label="Sessions">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Ended</th>
+                  <th>Mode</th>
+                  <th>Minutes</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for s in sessions %}
+                <tr>
+                  <td class="mono">{{ s.ended_local }}</td>
+                  <td>{{ s.mode }}</td>
+                  <td>{{ s.duration_min }}</td>
+                  <td>
+                    {% if s.completed %}
+                      <span class="pill ok">Completed</span>
+                    {% else %}
+                      <span class="pill">Skipped</span>
+                    {% endif %}
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+    </main>
+  </body>
+</html>
